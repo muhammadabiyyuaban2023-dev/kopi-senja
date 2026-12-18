@@ -1,0 +1,21 @@
+{
+  "name": "company_profile",
+  "version": "1.0.0",
+  "description": "KOPI SENJA — Premium Coffee Shop Company Profile",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "db:push": "prisma db push",
+    "db:seed": "node database/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  }
+}

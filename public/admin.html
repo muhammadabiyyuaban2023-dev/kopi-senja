@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — KOPI SENJA</title>
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-layout">
+
+  <!-- ADMIN TOPBAR -->
+  <header class="admin-header">
+    <div class="container">
+      <div class="admin-nav">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <a href="index.html" class="brand-logo">
+            <div class="logo-icon"><i class="bi bi-cup-hot-fill"></i></div>
+            <div class="brand-text">
+              <span class="brand-name">KOPI SENJA</span>
+              <span class="brand-tag">Management Portal</span>
+            </div>
+          </a>
+          <span class="admin-badge"><i class="bi bi-shield-check"></i> Admin Session</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <a href="index.html" class="btn btn-secondary btn-sm" target="_blank">
+            <i class="bi bi-box-arrow-up-right"></i> <span>Lihat Website</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ADMIN MAIN CONTENT -->
+  <main style="flex: 1; padding: 2.5rem 0;">
+    <div class="container">
+      
+      <!-- HEADER TITLE -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h1 style="font-size: 2.2rem; margin-bottom: 0.3rem;">Dashboard <span class="text-gradient-gold">Administrator</span></h1>
+          <p style="color: var(--text-muted); margin: 0;">Kelola data menu layanan dan tinjau pesan masuk dari pengunjung secara real-time.</p>
+        </div>
+        <div style="display: flex; gap: 0.8rem;">
+          <button class="btn btn-primary btn-sm" onclick="openAddLayananModal()">
+            <i class="bi bi-plus-lg"></i> <span>Tambah Layanan Baru</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STATS OVERVIEW CARDS -->
+      <div class="admin-stats-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <span>Total Produk / Layanan</span>
+            <h3 id="statTotalProduk">0</h3>
+          </div>
+          <div class="stat-icon"><i class="bi bi-cup-hot"></i></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-info">
+            <span>Produk Aktif</span>
+            <h3 id="statProdukAktif">0</h3>
+          </div>
+          <div class="stat-icon" style="color: #68d391; background: rgba(72,187,120,0.15);"><i class="bi bi-check2-circle"></i></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-info">
+            <span>Pesan Pengunjung</span>
+            <h3 id="statTotalPesan">0</h3>
+          </div>
+          <div class="stat-icon" style="color: #63b3ed; background: rgba(99,179,237,0.15);"><i class="bi bi-envelope"></i></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-info">
+            <span>Kategori Menu</span>
+            <h3 id="statKategori">0</h3>
+          </div>
+          <div class="stat-icon"><i class="bi bi-tags"></i></div>
+        </div>
+      </div>
+
+      <!-- TABS NAVIGATION -->
+      <div class="admin-tab-nav">
+        <button class="admin-tab-btn active" data-tab="tabLayanan">
+          <i class="bi bi-grid-3x3-gap"></i> <span>Manajemen Layanan & Menu</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tabPesan">
+          <i class="bi bi-chat-left-text"></i> <span>Pesan Pengunjung Masuk</span>
+        </button>
+      </div>
+
+      <!-- TAB PANE 1: LAYANAN CRUD -->
+      <div class="admin-tab-pane" id="tabLayanan">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3>Daftar Layanan & Produk</h3>
+            <div style="display:flex; gap: 1rem; align-items:center;">
+              <div style="position:relative; width: 260px;">
+                <i class="bi bi-search" style="position:absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem;"></i>
+                <input type="text" id="searchLayananAdmin" class="form-control" placeholder="Cari nama / kategori..." style="padding: 0.5rem 1rem 0.5rem 2.4rem; font-size: 0.88rem; border-radius: 9999px;">
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="loadLayananAdmin()" title="Muat Ulang Data">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">No</th>
+                  <th>Produk / Layanan</th>
+                  <th>Kategori</th>
+                  <th>Harga</th>
+                  <th>Status</th>
+                  <th style="width: 100px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="layananTableBody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB PANE 2: PESAN INBOX -->
+      <div class="admin-tab-pane" id="tabPesan" style="display: none;">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3>Pesan Masuk dari Pengunjung</h3>
+            <button class="btn btn-secondary btn-sm" onclick="loadPesanAdmin()" title="Muat Ulang Data">
+              <i class="bi bi-arrow-clockwise"></i> Refresh Pesan
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">No</th>
+                  <th>Pengirim</th>
+                  <th>Kontak</th>
+                  <th>Subjek</th>
+                  <th>Pesan</th>
+                  <th style="width: 70px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pesanTableBody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL: ADD / EDIT LAYANAN -->
+  <div class="modal-overlay" id="modalLayanan">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalLayananTitle">Tambah Layanan Baru</h3>
+        <button class="modal-close-btn" onclick="closeLayananModal()">&times;</button>
+      </div>
+      <form id="formLayanan">
+        <div class="modal-body">
+          <input type="hidden" id="layananId">
+
+          <div class="form-group">
+            <label for="layananNama" class="form-label">Nama Produk / Layanan *</label>
+            <input type="text" id="layananNama" class="form-control" placeholder="Contoh: Kopi Susu Senja Aren" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="layananKategori" class="form-label">Kategori *</label>
+              <input type="text" id="layananKategori" list="kategoriOptions" class="form-control" placeholder="Pilih atau ketik kategori..." required>
+              <datalist id="kategoriOptions">
+                <option value="Signature Coffee">
+                <option value="Espresso Based">
+                <option value="Cold Brew & Filter">
+                <option value="Non-Coffee">
+                <option value="Pastry & Bakery">
+                <option value="Event & Catering">
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="layananHarga" class="form-label">Harga (Rupiah) *</label>
+              <input type="number" id="layananHarga" class="form-control" min="0" step="500" placeholder="Contoh: 28000" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="layananGambar" class="form-label">URL Foto Produk</label>
+            <input type="url" id="layananGambar" class="form-control" placeholder="https://images.unsplash.com/...">
+            <small style="color: var(--text-muted); font-size: 0.8rem; display:block; margin-top: 0.3rem;">
+              Kosongkan untuk menggunakan gambar default kopi pilihan.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="layananDeskripsi" class="form-label">Deskripsi Lengkap *</label>
+            <textarea id="layananDeskripsi" class="form-control" rows="4" placeholder="Jelaskan aroma, cita rasa, racikan, atau keunikan menu..." required></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="display:flex; align-items:center; gap: 0.6rem; cursor:pointer; color: var(--text-light); font-size: 0.95rem;">
+              <input type="checkbox" id="layananAktif" style="width: 18px; height: 18px; accent-color: var(--gold-primary);" checked>
+              <span>Status Tersedia / Aktif</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeLayananModal()">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="bi bi-save"></i> <span>Simpan Data</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VIEW PESAN -->
+  <div class="modal-overlay" id="modalViewPesan">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Detail Pesan Pengunjung</h3>
+        <button class="modal-close-btn" onclick="closeViewPesanModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalViewPesanBody">
+        <!-- Rendered via JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeViewPesanModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM DELETE -->
+  <div class="modal-overlay" id="modalConfirmDelete">
+    <div class="modal-box" style="max-width: 460px;">
+      <div class="modal-header" style="border-bottom-color: rgba(224, 82, 82, 0.3);">
+        <h3 style="color: #f87171; display:flex; align-items:center; gap: 0.6rem;">
+          <i class="bi bi-exclamation-triangle-fill"></i> Konfirmasi Hapus
+        </h3>
+        <button class="modal-close-btn" onclick="closeDeleteModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-body); font-size: 1rem; margin-bottom: 0.5rem;">
+          Apakah Anda yakin ingin menghapus data berikut dari database?
+        </p>
+        <div id="deleteItemName" style="padding: 0.8rem 1rem; background: var(--bg-secondary); border-radius: 8px; font-weight: 600; color: var(--gold-light); margin-bottom: 0.8rem;"></div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">
+          Tindakan ini permanen dan data yang dihapus tidak dapat dipulihkan.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeDeleteModal()">Batalkan</button>
+        <button type="button" id="btnConfirmDelete" class="btn btn-danger btn-sm">
+          <i class="bi bi-trash"></i> <span>Ya, Hapus Data</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer" style="padding: 2.5rem 0 1.5rem 0; margin-top: auto;">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+      <div>&copy; 2026 KOPI SENJA Administrator &bull; Integrated with MySQL & Prisma ORM</div>
+      <div>Full-Stack JavaScript Workshop</div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
